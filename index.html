@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER DASH // Neon Platformer</title>
+  <!-- Google Fonts for modern neon gaming style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <!-- Container for the Phaser game canvas -->
+  <div id="game-container"></div>
+
+  <!-- Screen overlays (HTML-based UI for Glassmorphism effects) -->
+  <div id="ui-layer">
+    
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="screen-overlay active">
+      <div class="menu-container glass-panel">
+        <h1 class="game-logo text-glow">AETHER<span>DASH</span></h1>
+        <p class="game-subtitle">NEON CHRONICLES</p>
+        
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary btn-glow">
+            <span class="btn-text">PLAY GAME</span>
+            <span class="btn-glow-effect"></span>
+          </button>
+          <button id="btn-settings-main" class="btn btn-secondary">SETTINGS</button>
+        </div>
+
+        <div class="menu-controls-hint">
+          <h3>CONTROLS</h3>
+          <p><span>A / D</span> or <span>← / →</span> : Move</p>
+          <p><span>SPACE</span> or <span>W</span> / <span>↑</span> : Jump (Double Jump supported)</p>
+          <p><span>SHIFT</span> : Dash</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD (IN-GAME HEADS UP DISPLAY) -->
+    <div id="hud" class="hud-overlay">
+      <div class="hud-left">
+        <div class="hud-item hearts-container">
+          <span class="hud-label">VITALITY:</span>
+          <div id="hearts-list" class="hearts-list">
+            <div class="heart active"></div>
+            <div class="heart active"></div>
+            <div class="heart active"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="hud-center">
+        <div class="hud-item score-container glass-panel-sub">
+          <span class="hud-label-small">SCORE</span>
+          <span id="hud-score" class="hud-value text-glow-blue">00000</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-item coins-container glass-panel-sub">
+          <span class="coin-icon"></span>
+          <span id="hud-coins" class="hud-value">0</span>
+        </div>
+        <button id="btn-pause-hud" class="btn-icon-pause"></button>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-menu" class="screen-overlay">
+      <div class="menu-container glass-panel">
+        <h2 class="menu-title text-glow">PAUSED</h2>
+        
+        <div class="menu-buttons vertical">
+          <button id="btn-resume" class="btn btn-primary">RESUME</button>
+          <button id="btn-restart-pause" class="btn btn-secondary">RESTART</button>
+          <button id="btn-settings-pause" class="btn btn-secondary">SETTINGS</button>
+          <button id="btn-menu-pause" class="btn btn-danger">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div id="settings-menu" class="screen-overlay">
+      <div class="menu-container glass-panel">
+        <h2 class="menu-title text-glow">SETTINGS</h2>
+        
+        <div class="settings-form">
+          <div class="settings-control">
+            <label for="slider-music">MUSIC VOLUME</label>
+            <div class="slider-container">
+              <input type="range" id="slider-music" min="0" max="100" value="50">
+              <span id="val-music">50%</span>
+            </div>
+          </div>
+          
+          <div class="settings-control">
+            <label for="slider-sfx">SFX VOLUME</label>
+            <div class="slider-container">
+              <input type="range" id="slider-sfx" min="0" max="100" value="70">
+              <span id="val-sfx">70%</span>
+            </div>
+          </div>
+        </div>
+        
+        <button id="btn-settings-back" class="btn btn-secondary">BACK</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="game-over-screen" class="screen-overlay">
+      <div class="menu-container glass-panel border-red">
+        <h1 class="menu-title text-glow-red">SYSTEM DEFUNCT</h1>
+        <p class="game-subtitle red">CONNECTION LOST</p>
+        
+        <div class="game-stats glass-panel-sub">
+          <div class="stat-row">
+            <span>FINAL SCORE:</span>
+            <span id="go-score" class="text-glow-blue">0</span>
+          </div>
+          <div class="stat-row">
+            <span>COINS COLLECTED:</span>
+            <span id="go-coins" class="text-glow-yellow">0</span>
+          </div>
+        </div>
+        
+        <div class="menu-buttons vertical">
+          <button id="btn-retry" class="btn btn-primary btn-glow-red">RETRY RUN</button>
+          <button id="btn-menu-go" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE -->
+    <div id="level-complete-screen" class="screen-overlay">
+      <div class="menu-container glass-panel border-green">
+        <h1 class="menu-title text-glow-green">SYSTEM RESTORED</h1>
+        <p class="game-subtitle green">SECTOR SECURED</p>
+        
+        <div class="game-stats glass-panel-sub">
+          <div class="stat-row">
+            <span>SCORE:</span>
+            <span id="lc-score" class="text-glow-blue">0</span>
+          </div>
+          <div class="stat-row">
+            <span>COINS:</span>
+            <span id="lc-coins" class="text-glow-yellow">0</span>
+          </div>
+        </div>
+        
+        <div class="menu-buttons vertical">
+          <button id="btn-next-level" class="btn btn-primary btn-glow-green">NEXT SECTOR</button>
+          <button id="btn-menu-lc" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+      <canvas id="confetti-canvas"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Phaser and game JS modules loaded via Vite -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

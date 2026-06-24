@@ -1,0 +1,605 @@
+:root {
+  --neon-cyan: #00f3ff;
+  --neon-pink: #ff007f;
+  --neon-green: #39ff14;
+  --neon-yellow: #ffea00;
+  --neon-red: #ff3131;
+  --bg-dark: #06050b;
+  --glass-bg: rgba(14, 11, 22, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --font-title: 'Orbitron', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-dark);
+  font-family: var(--font-body);
+  overflow: hidden;
+  color: #ffffff;
+}
+
+/* Container for Phaser Canvas */
+#game-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* UI Overlay Layer */
+#ui-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none; /* Let clicks pass through to game when menus are hidden */
+}
+
+/* Screen Overlay Base Styles */
+.screen-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(4, 3, 7, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.screen-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto; /* Allow interaction when visible */
+}
+
+/* Glassmorphism Container Panel */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 3rem;
+  width: 90%;
+  max-width: 520px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 
+              0 0 40px rgba(138, 43, 226, 0.15);
+  text-align: center;
+  transform: scale(0.9);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.screen-overlay.active .glass-panel {
+  transform: scale(1);
+}
+
+.glass-panel-sub {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Borders with Glowing Accents */
+.border-red {
+  border-color: rgba(255, 49, 49, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 
+              0 0 30px rgba(255, 49, 49, 0.15);
+}
+
+.border-green {
+  border-color: rgba(57, 255, 20, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 
+              0 0 30px rgba(57, 255, 20, 0.15);
+}
+
+/* Headers & Typography */
+.game-logo {
+  font-family: var(--font-title);
+  font-size: 3.5rem;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #ffffff;
+  margin-bottom: 0.2rem;
+  animation: logo-glow 3s infinite alternate;
+}
+
+.game-logo span {
+  color: var(--neon-pink);
+}
+
+.game-subtitle {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  letter-spacing: 6px;
+  color: var(--neon-cyan);
+  margin-bottom: 2.5rem;
+  font-weight: 700;
+}
+
+.game-subtitle.red {
+  color: var(--neon-red);
+}
+
+.game-subtitle.green {
+  color: var(--neon-green);
+}
+
+.menu-title {
+  font-family: var(--font-title);
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 2rem;
+}
+
+/* Glowing text effects */
+.text-glow {
+  text-shadow: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
+}
+
+.text-glow-blue {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 243, 255, 0.6);
+}
+
+.text-glow-red {
+  color: var(--neon-red);
+  text-shadow: 0 0 15px rgba(255, 49, 49, 0.8);
+}
+
+.text-glow-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 15px rgba(57, 255, 20, 0.8);
+}
+
+.text-glow-yellow {
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px rgba(255, 234, 0, 0.6);
+}
+
+/* Buttons System */
+.menu-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.menu-buttons.vertical {
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.btn {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-cyan), #0088ff);
+  color: #000000;
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+}
+
+.btn-primary:active {
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: rgba(255, 49, 49, 0.1);
+  border: 1px solid rgba(255, 49, 49, 0.3);
+  color: var(--neon-red);
+}
+
+.btn-danger:hover {
+  background: var(--neon-red);
+  color: #000000;
+  box-shadow: 0 0 15px rgba(255, 49, 49, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-glow-red {
+  background: linear-gradient(135deg, var(--neon-red), #b30000);
+  color: #ffffff;
+  box-shadow: 0 0 15px rgba(255, 49, 49, 0.3);
+}
+
+.btn-glow-red:hover {
+  box-shadow: 0 0 25px rgba(255, 49, 49, 0.6);
+  transform: translateY(-3px);
+}
+
+.btn-glow-green {
+  background: linear-gradient(135deg, var(--neon-green), #209900);
+  color: #000000;
+  box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+}
+
+.btn-glow-green:hover {
+  box-shadow: 0 0 25px rgba(57, 255, 20, 0.6);
+  transform: translateY(-3px);
+}
+
+/* Custom interactive ripple layer for primary button */
+.btn-glow-effect {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-25deg);
+  transition: none;
+}
+
+.btn-primary:hover .btn-glow-effect {
+  left: 150%;
+  transition: left 0.8s ease-in-out;
+}
+
+/* Control hints */
+.menu-controls-hint {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 1.5rem;
+  text-align: left;
+}
+
+.menu-controls-hint h3 {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
+}
+
+.menu-controls-hint p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.4rem;
+}
+
+.menu-controls-hint span {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--neon-cyan);
+}
+
+/* IN-GAME HUD */
+.hud-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  z-index: 15;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  pointer-events: auto; /* Allow pause button clicks, etc */
+}
+
+.hud-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  pointer-events: auto;
+}
+
+.hud-label {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.hud-label-small {
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-right: 0.5rem;
+}
+
+.hud-value {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+/* Hearts (Lives) HUD styling */
+.hearts-list {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.heart {
+  width: 22px;
+  height: 20px;
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.15);
+  transform: rotate(-45deg);
+  border-radius: 2px;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.heart::before, .heart::after {
+  content: "";
+  width: 22px;
+  height: 20px;
+  position: absolute;
+  background-color: inherit;
+  border-radius: 50%;
+}
+
+.heart::before {
+  top: -10px;
+  left: 0;
+}
+
+.heart::after {
+  top: 0;
+  left: 10px;
+}
+
+.heart.active {
+  background-color: var(--neon-pink);
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.6);
+  animation: heart-pulse 1.2s infinite alternate;
+}
+
+/* Coin indicator HUD */
+.coin-icon {
+  width: 18px;
+  height: 18px;
+  background: var(--neon-yellow);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--neon-yellow);
+  display: inline-block;
+  animation: coin-rotate 2s infinite linear;
+}
+
+/* In-game Pause Button */
+.btn-icon-pause {
+  width: 44px;
+  height: 44px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+  pointer-events: auto;
+}
+
+.btn-icon-pause:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.btn-icon-pause::before, .btn-icon-pause::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  width: 4px;
+  height: 18px;
+  background-color: var(--neon-cyan);
+  border-radius: 2px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-icon-pause::before {
+  left: 16px;
+}
+
+.btn-icon-pause::after {
+  left: 24px;
+}
+
+/* Settings Form elements */
+.settings-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+  margin-bottom: 2.5rem;
+  text-align: left;
+}
+
+.settings-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.settings-control label {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+/* Modern Slider Input Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+  transition: background 0.3s ease;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan);
+  cursor: pointer;
+  margin-top: -6px;
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.slider-container span {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  font-weight: 700;
+  width: 50px;
+  text-align: right;
+  color: var(--neon-cyan);
+}
+
+/* Game Stats table style */
+.game-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-title);
+  font-size: 1rem;
+}
+
+.stat-row span:first-child {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.stat-row span:last-child {
+  font-weight: 900;
+}
+
+/* Confetti canvas overlay for victory screen */
+#confetti-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* Animations */
+@keyframes logo-glow {
+  0% {
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.4), 
+                 0 0 20px rgba(0, 243, 255, 0.2);
+  }
+  100% {
+    text-shadow: 0 0 20px rgba(0, 243, 255, 0.7), 
+                 0 0 35px rgba(0, 243, 255, 0.4),
+                 0 0 50px rgba(138, 43, 226, 0.3);
+  }
+}
+
+@keyframes heart-pulse {
+  0% {
+    transform: rotate(-45deg) scale(1);
+  }
+  100% {
+    transform: rotate(-45deg) scale(1.15);
+  }
+}
+
+@keyframes coin-rotate {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
